@@ -1,0 +1,19 @@
+# Compiled binaries & local build artifacts
+build/
+dist/
+*.out
+
+# Local deploy target overrides & upstream helper clone
+scripts/.deploy.env
+vehicle-command/
+
+# Private keys & runtime secrets (stored on OpenWrt node only)
+*.pem
+*.key
+active_key.json
+.env
+.env.*
+
+# Logs & editor files
+*.log
+.DS_Store

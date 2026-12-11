@@ -1,0 +1,8 @@
+# Optional overrides for TeslaBleHttpProxy
+PROXY_PORT=8099
+logLevel=info
+scanTimeout=5
+connectionTimeout=30
+releaseAdapterWhenIdle=true
+vehicleDataCacheTime=30
+cacheMaxAge=5

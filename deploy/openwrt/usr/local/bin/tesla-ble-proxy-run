@@ -1,0 +1,30 @@
+#!/bin/sh
+set -e
+[ -f /etc/tesla-ble/env ] && . /etc/tesla-ble/env
+PROXY_PORT="${PROXY_PORT:-8099}"
+
+# Wait up to 60s for tailscale0 IPv4 so we never bind on LAN/WAN
+TS_IP=""
+i=0
+while [ "$i" -lt 60 ]; do
+  TS_IP="$(ip -4 -o addr show dev tailscale0 2>/dev/null | awk "{print \$4}" | cut -d/ -f1 | head -n1)"
+  [ -n "$TS_IP" ] && break
+  sleep 1
+  i=$((i + 1))
+done
+if [ -z "$TS_IP" ]; then
+  echo "tesla-ble-proxy: tailscale0 has no IPv4 after 60s, aborting" >&2
+  exit 1
+fi
+
+export httpListenAddress="${TS_IP}:${PROXY_PORT}"
+export logLevel="${logLevel:-info}"
+export scanTimeout="${scanTimeout:-5}"
+export connectionTimeout="${connectionTimeout:-10}"
+export releaseAdapterWhenIdle="${releaseAdapterWhenIdle:-true}"
+export vehicleDataCacheTime="${vehicleDataCacheTime:-30}"
+export cacheMaxAge="${cacheMaxAge:-5}"
+[ -n "${trustedOrigins:-}" ] && export trustedOrigins
+
+cd /etc/tesla-ble
+exec /usr/local/bin/TeslaBleHttpProxy

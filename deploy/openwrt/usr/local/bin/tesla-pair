@@ -1,0 +1,30 @@
+#!/bin/sh
+set -e
+[ -f /etc/tesla-ble/env ] && . /etc/tesla-ble/env
+PROXY_PORT="${PROXY_PORT:-8099}"
+
+VIN="$1"
+ROLE="${2:-owner}"
+if [ -z "$VIN" ]; then
+  echo "Usage: tesla-pair <17-char-VIN> [owner|charging_manager]" >&2
+  exit 1
+fi
+
+if [ -z "${PROXY_URL:-}" ]; then
+  TS_IP="$(ip -4 -o addr show dev tailscale0 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -n1)"
+  PROXY_HOST="${TS_IP:-127.0.0.1}"
+  PROXY_URL="http://${PROXY_HOST}:${PROXY_PORT}"
+fi
+
+HASH16="$(printf "%s" "$VIN" | openssl dgst -sha1 | awk '{print $NF}' | cut -c1-16)"
+BEACON="S${HASH16}C"
+echo "VIN: $VIN -> Expected BLE Beacon: $BEACON"
+echo "Target proxy: $PROXY_URL"
+echo "Sending add-key request (role=$ROLE, form_factor=cloud_key)..."
+echo "Make sure the car is AWAKE, then tap your NFC key card on the center console!"
+curl -fsS -o /dev/null -w "HTTP %{http_code}\n" -X POST "${PROXY_URL}/send_key" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  --data-urlencode "VIN=$VIN" \
+  --data-urlencode "role=$ROLE"
+sleep 1
+logread | grep "tesla-ble-proxy-run" | tail -n 8 || true
