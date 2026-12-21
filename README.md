@@ -2,6 +2,14 @@
 
 基于上游 [wimaha/TeslaBleHttpProxy](https://github.com/wimaha/TeslaBleHttpProxy)（基线 commit `edb47a0`）扩展的本地蓝牙 HTTP → BLE 特斯拉控车与车况查询代理，并附带面向 OpenWrt `aarch64` 节点的 procd 自启配置与交叉编译部署脚本（通过 Tailscale 内网监听，默认端口 `8099`）。
 
+## WX 交流群
+
+用微信扫码加入 **TSL VOICE**，一起交流车机语音助手和蓝牙控车的部署与使用。
+
+<img src="docs/images/wechat-group.png" alt="TSL VOICE 微信交流群二维码" width="300">
+
+二维码在 2026 年 12 月 28 日前有效。
+
 ## 目录结构
 
 - `TeslaBleHttpProxy/`：扩展后的 Go HTTP → BLE 代理源码（新增 41 个 BLE 原生控车指令与 8 个 `vehicle_data` 查询端点及单元测试）
